@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>من سيربح المليون — اللغة العربية</title>
+<style>
+@font-face{
+  font-family:'MillionPolice';
+  src:url('assets/millionpolice.ttf') format('truetype');
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  font-family:'MillionPolice','Segoe UI',Tahoma,Arial,sans-serif;
+  background:#1a1a4e url('assets/images/background1.png') center/cover no-repeat fixed;
+  color:#fff; overflow-x:hidden; user-select:none;
+}
+.screen{min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:14px;}
+.hidden{display:none !important;}
+
+/* ---------- شاشة البداية ---------- */
+#startScreen{background:url('assets/images/background1.png') center/cover no-repeat; width:100%;}
+#startScreen .logo{width:min(300px,60vw); filter:drop-shadow(0 6px 18px rgba(0,0,0,.6)); animation:pulse 3s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+#startScreen .banner{width:min(520px,88vw); margin:18px 0 8px;}
+#startBtn{cursor:pointer; width:min(340px,70vw); transition:transform .15s; border:none; background:none; padding:0;}
+#startBtn:hover{transform:scale(1.06);}
+#startBtn img{width:100%;}
+.subtitle{margin-top:14px; font-size:20px; color:#ffd94d; text-shadow:0 2px 6px #000;}
+
+/* ---------- شاشة اللعب ---------- */
+#gameScreen{justify-content:flex-start; width:100%; max-width:1120px; margin:0 auto;}
+.topbar{width:100%; display:flex; align-items:center; justify-content:space-between; padding:6px 4px;}
+.topbar .logo-s{width:74px;}
+.icon-btn{cursor:pointer; width:52px; height:52px; border:none; background:none; padding:0; transition:transform .12s;}
+.icon-btn:hover{transform:scale(1.1);}
+.icon-btn img{width:100%; height:100%; object-fit:contain;}
+.clock-wrap{position:relative; width:92px; text-align:center;}
+.clock-wrap img{width:92px;}
+.clock-num{font-size:22px; color:#ffd94d; text-shadow:0 2px 4px #000; margin-top:-6px;}
+
+.mainrow{width:100%; display:flex; gap:14px; align-items:stretch; margin-top:4px;}
+.ladder{width:172px; flex:0 0 172px;}
+.ladder img{width:100%; filter:drop-shadow(0 4px 10px rgba(0,0,0,.55));}
+.playcol{flex:1; display:flex; flex-direction:column; align-items:center; min-width:0;}
+
+.helps{display:flex; gap:14px; margin:6px 0 10px; align-items:center;}
+.help-btn{cursor:pointer; width:60px; height:52px; border:none; background:none; padding:0; position:relative; transition:transform .12s;}
+.help-btn:hover{transform:scale(1.08);}
+.help-btn img{width:100%; height:100%; object-fit:contain;}
+.help-btn.used{opacity:.35; filter:grayscale(1); cursor:not-allowed;}
+.help-btn.used::after{content:'✕'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:34px; color:#ff5252; font-weight:bold; text-shadow:0 0 6px #000;}
+.walkaway{cursor:pointer; height:40px; border:none; background:none; padding:0;}
+.walkaway img{height:100%;}
+.walkaway span{position:absolute;}
+
+.qbox{
+  width:100%; max-width:640px; min-height:118px;
+  background:url('assets/images/imgquestion.png') center/100% 100% no-repeat;
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  padding:22px 60px; font-size:23px; line-height:1.5; color:#fff; text-shadow:0 2px 4px #000;
+}
+.answers{width:100%; max-width:640px; display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; margin-top:16px;}
+.ans{
+  position:relative; cursor:pointer; min-height:52px;
+  background:url('assets/images/ans_r.png') center/100% 100% no-repeat;
+  display:flex; align-items:center; padding:6px 44px 6px 30px;
+  font-size:21px; color:#fff; text-shadow:0 2px 3px #000; transition:filter .12s;
+}
+.ans.left{background-image:url('assets/images/ans_l.png'); padding:6px 30px 6px 44px;}
+.ans:hover{filter:brightness(1.25);}
+.ans .letter{color:#ffd94d; margin-left:10px; font-size:22px;}
+.ans.eliminated{opacity:.25; pointer-events:none; text-decoration:line-through;}
+.ans .mark{position:absolute; inset:0; border-radius:999px; opacity:0; transition:opacity .2s;}
+.ans.picked .mark{opacity:.55; background:#ff9100; box-shadow:0 0 14px #ff9100;}
+.ans.correct .mark{opacity:.65; background:#00c853; box-shadow:0 0 16px #00c853;}
+.ans.wrong .mark{opacity:.65; background:#e53935; box-shadow:0 0 16px #e53935;}
+.ans span.txt{position:relative; z-index:1; width:100%; text-align:center;}
+
+.status{margin-top:14px; font-size:20px; color:#ffd94d; text-shadow:0 2px 4px #000; min-height:26px; text-align:center;}
+
+/* ---------- النوافذ ---------- */
+.modal-back{position:fixed; inset:0; background:rgba(0,0,20,.72); display:flex; align-items:center; justify-content:center; z-index:50;}
+.modal{position:relative; width:min(360px,92vw); padding:26px 20px; text-align:center;
+  background:url('assets/images/bckaidpub.png') center/100% 100% no-repeat; min-height:400px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;}
+.modal h3{font-size:24px; color:#ffd94d; margin-bottom:16px; text-shadow:0 2px 4px #000;}
+.modal p{font-size:20px; line-height:1.6; text-shadow:0 2px 3px #000;}
+.modal .mclose{margin-top:20px; cursor:pointer; background:linear-gradient(180deg,#6a5cff,#2d1f9e); color:#fff; border:2px solid #ffd94d; border-radius:999px; padding:8px 34px; font-size:19px; font-family:inherit;}
+.bars{display:flex; align-items:flex-end; gap:22px; height:180px; margin:10px 0 4px;}
+.bar{display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
+.bar .fill{width:44px; background:linear-gradient(180deg,#ffd94d,#c9a227); border-radius:6px 6px 0 0; box-shadow:0 0 8px rgba(255,217,77,.6);}
+.bar .pct{font-size:16px; color:#fff; margin-bottom:4px; text-shadow:0 1px 3px #000;}
+.bar .bl{font-size:20px; color:#ffd94d; margin-top:6px;}
+
+/* ---------- النهاية ---------- */
+.end-card{display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center;}
+.end-card img.congrats{width:min(430px,86vw);}
+.end-amount.big{font-size:38px; color:#ffd94d; font-weight:bold;}
+.end-title{font-size:30px; color:#ffd94d; text-shadow:0 2px 6px #000;}
+.end-amount{font-size:24px; color:#fff; text-shadow:0 2px 4px #000;}
+.retry{cursor:pointer; background:linear-gradient(180deg,#6a5cff,#2d1f9e); color:#fff; border:2px solid #ffd94d; border-radius:999px; padding:10px 42px; font-size:22px; font-family:inherit;}
+.retry:hover{filter:brightness(1.2);}
+
+@media (max-width:820px){
+  .mainrow{flex-direction:column-reverse;}
+  .ladder{width:150px; margin:0 auto;}
+  .qbox{font-size:18px; padding:18px 30px;}
+  .ans{font-size:17px;}
+}
+</style>
+</head>
+<body>
+
+<!-- شاشة البداية -->
+<div id="startScreen" class="screen">
+  <img class="logo" src="assets/images/logo.png" alt="من سيربح المليون">
+  <img class="banner" src="assets/images/titlemyn.png" alt="">
+  <div class="subtitle">اللغة العربية — المقطع الثاني: حب الوطن</div>
+  <button id="startBtn" style="margin-top:16px;"><img src="assets/images/btn_start.png" alt="ابدأ اللعب"></button>
+</div>
+
+<!-- شاشة اللعب -->
+<div id="gameScreen" class="screen hidden">
+  <div class="topbar">
+    <img class="logo-s" src="assets/images/logo_small.png" alt="">
+    <div class="clock-wrap">
+      <img id="clockImg" src="" alt="">
+      <div class="clock-num" id="clockNum">60</div>
+    </div>
+    <button class="icon-btn" id="muteBtn" title="الصوت"><img id="muteImg" src="assets/images/sound_on.png" alt=""></button>
+  </div>
+
+  <div class="mainrow">
+    <div class="ladder"><img id="ladderImg" src="" alt=""></div>
+    <div class="playcol">
+      <div class="helps">
+        <button class="help-btn" id="hFifty" title="حذف إجابتين"><img src="assets/images/help_5050.png" alt="50/50"></button>
+        <button class="help-btn" id="hPhone" title="اتصال بصديق"><img src="assets/images/help_phone.png" alt=""></button>
+        <button class="help-btn" id="hAudience" title="استفتاء الجمهور"><img src="assets/images/help_audience.png" alt=""></button>
+        <button class="help-btn" id="hChange" title="تغيير السؤال"><img src="assets/images/help_change.png" alt=""></button>
+        <button id="walkBtn" class="retry" style="font-size:16px; padding:5px 20px;">انسحاب</button>
+      </div>
+      <div class="qbox" id="qText"></div>
+      <div class="answers" id="answers"></div>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+</div>
+
+<!-- شاشة النهاية -->
+<div id="endScreen" class="screen hidden">
+  <div class="end-card" id="endCard"></div>
+</div>
+
+<!-- نافذة المساعدة -->
+<div id="modalBack" class="modal-back hidden">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<script src="questions.js"></script>
+<script>
+/* ============ بيانات الصور (تُملأ عند البناء) ============ */
+const CLOCK_FRAMES = ["clock0_62.png", "clock1_77.png", "clock2_88.png", "clock3_100.png", "clock4_112.png", "clock5_129.png", "clock6_142.png", "clock7_154.png", "clock8_168.png", "clock9_180.png", "clock10_89.png", "clock11_102.png", "clock12_115.png", "clock13_132.png", "clock14_145.png", "clock15_156.png", "clock16_170.png", "clock17_182.png", "clock18_11.png", "clock19_19.png", "clock20_76.png", "clock21_87.png", "clock22_101.png", "clock23_114.png", "clock24_131.png", "clock25_144.png", "clock26_155.png", "clock27_169.png", "clock28_181.png", "clock29_10.png", "clock30_61.png", "clock31_75.png", "clock32_86.png", "clock33_99.png", "clock34_113.png", "clock35_130.png", "clock36_143.png"];
+const SCORE_IMGS   = {"1": "score1_179.png", "13": "score13_5.png", "11": "score11_165.png", "2": "score2_4.png", "12": "score12_178.png", "6": "score6_34.png", "15": "score15_24.png", "5": "score5_29.png", "10": "score10_152.png", "4": "score4_23.png", "14": "score14_17.png", "3": "score3_16.png", "8": "score8_46.png", "0": "score0_166.png", "7": "score7_40.png", "9": "score9_53.png"};
+
+/* ============ الأصوات (مقاطع موسيقية ومؤثرات فقط، بلا تعليق صوتي) ============ */
+const S = {
+  click:    'assets/sounds/selectbtn.mp3',
+  start:    'assets/sounds/debut.mp3',
+  bg:       'assets/sounds/sonphase1.mp3',
+  reveal:   ['assets/sounds/affichq1.mp3','assets/sounds/affichq2.mp3','assets/sounds/affichq3.mp3','assets/sounds/affichq4.mp3'],
+  suspense: 'assets/sounds/selectrepps23.mp3',
+  applause: 'assets/sounds/bravo.mp3',
+  aww:      'assets/sounds/crowd_aww.mp3',
+  crowdApl: 'assets/sounds/crowd_applause.mp3',
+  timeover: 'assets/sounds/tempstermin.mp3',
+  win:      'assets/sounds/fin2.mp3',
+  end:      'assets/sounds/fin1.mp3',
+  fifty:    'assets/sounds/aide5050v.mp3',
+  audience: 'assets/sounds/aidespectv.mp3',
+  change:   'assets/sounds/changequestion.mp3'
+};
+const QVOICE0 = ["q1.mp3", "q2.mp3", "q3.mp3", "q4.mp3", "q5.mp3", "q6.mp3", "q7.mp3", "q8.mp3", "q9.mp3", "q10.mp3", "q11.mp3", "q12.mp3", "q13.mp3", "q14.mp3", "q15.mp3"];     /* صوت تقديم كل سؤال */
+const QVOICE = QVOICE0.map(f=>'assets/sounds/'+f);
+const CHEQUE0 = ["cheque1.mp3", "cheque2.mp3", "cheque3.mp3", "cheque4.mp3", "cheque5.mp3", "cheque6.mp3", "cheque7.mp3", "cheque8.mp3", "cheque9.mp3", "cheque10.mp3", "cheque11.mp3", "cheque12.mp3", "cheque13.mp3", "cheque14.mp3", null];     /* صوت الشيك لكل مستوى */
+const CHEQUE = CHEQUE0.map(f=>f?'assets/sounds/'+f:null);
+let muted=false;
+const audioPool={};
+function play(key, loop=false, vol=1){
+  if(muted) return null;
+  const src = Array.isArray(key)? key[Math.floor(Math.random()*key.length)] : key;
+  const a=new Audio(src); a.loop=loop; a.volume=vol;
+  a.play().catch(()=>{});
+  return a;
+}
+let bgMusic=null;
+function startBg(){ stopBg(); bgMusic=play(S.bg,true,0.35); }
+function stopBg(){ if(bgMusic){bgMusic.pause(); bgMusic=null;} }
+
+/* ============ ثوابت اللعبة ============ */
+const AMOUNTS=[200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000,2000000];
+const GUARANTEED={4:2000,9:64000};
+const TIME_PER_Q=60;
+const LETTERS=['أ','ب','ج','د'];
+
+/* ============ الحالة ============ */
+let gameQs=[], level=0, cur=null, locked=false;
+let helps={fifty:false,phone:false,audience:false,change:false};
+let timerId=null, timeLeft=TIME_PER_Q;
+
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+/* الأرقام داخل نص عربي RTL: نغلف الرقم بمحارف عزل LTR (U+2066..U+2069) حتى لا تنعكس مجموعات الآلاف مثل «2 000» */
+function fmt(n){return '\u2066'+n.toLocaleString('en-US').replace(/,/g,' ')+'\u2069';}
+
+function pickQuestions(){
+  const easy=shuffle(QUESTION_BANK.filter(q=>q.t===0)).slice(0,5);
+  const med =shuffle(QUESTION_BANK.filter(q=>q.t===1)).slice(0,5);
+  const hard=shuffle(QUESTION_BANK.filter(q=>q.t===2)).slice(0,5);
+  return easy.concat(med,hard).map(q=>{
+    const order=shuffle([0,1,2,3]);
+    return {q:q.q, opts:order.map(i=>q.a[i]), correct:order.indexOf(q.c)};
+  });
+}
+
+/* ============ الشاشات ============ */
+const $=id=>document.getElementById(id);
+function show(id){['startScreen','gameScreen','endScreen'].forEach(s=>$(s).classList.add('hidden'));$(id).classList.remove('hidden');}
+
+function startGame(){
+  gameQs=pickQuestions(); level=0;
+  helps={fifty:false,phone:false,audience:false,change:false};
+  ['hFifty','hPhone','hAudience','hChange'].forEach(h=>$(h).classList.remove('used'));
+  show('gameScreen');
+  play(S.start,false,1);
+  showQuestion();
+}
+
+function showQuestion(){
+  cur=gameQs[level]; locked=false;
+  $('ladderImg').src='assets/images/'+SCORE_IMGS[level+1];
+  $('qText').textContent=cur.q;
+  $('status').textContent='السؤال '+(level+1)+' من 15 — القيمة: '+fmt(AMOUNTS[level])+' نجوم';
+  const box=$('answers'); box.innerHTML='';
+  cur.opts.forEach((opt,i)=>{
+    const d=document.createElement('div');
+    d.className='ans'+(i%2===1?' left':'');
+    d.innerHTML='<div class="mark"></div><span class="txt"><span class="letter">'+LETTERS[i]+':</span> '+opt+'</span>';
+    d.onclick=()=>answerClick(i,d);
+    box.appendChild(d);
+  });
+  play(S.reveal,false,0.9);
+  setTimeout(()=>{ play(QVOICE[level],false,1); },900);
+  startBg();
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timerId); timeLeft=TIME_PER_Q; drawClock();
+  timerId=setInterval(()=>{
+    timeLeft--; drawClock();
+    if(timeLeft<=0){
+      clearInterval(timerId);
+      if(!locked){ locked=true; play(S.timeover,false,0.9); revealAnswer(-1,true); }
+    }
+  },1000);
+}
+function drawClock(){
+  const total=CLOCK_FRAMES.length;
+  const idx=Math.min(total-1,Math.floor((TIME_PER_Q-timeLeft)/TIME_PER_Q*(total-1)));
+  $('clockImg').src='assets/images/'+CLOCK_FRAMES[idx];
+  $('clockNum').textContent=timeLeft;
+}
+
+function answerClick(i,el){
+  if(locked) return;
+  locked=true; clearInterval(timerId);
+  play(S.click,false,0.9);
+  el.classList.add('picked');
+  stopBg(); play(S.suspense,false,0.9);
+  setTimeout(()=>revealAnswer(i,false),2600);
+}
+
+function revealAnswer(picked,timedOut){
+  const ansEls=[...document.querySelectorAll('.ans')];
+  const c=cur.correct;
+  stopBg();
+  if(picked===c){
+    ansEls[c].classList.add('correct');
+    play(S.applause,false,1);
+    $('status').textContent='إجابة صحيحة! ربحت '+fmt(AMOUNTS[level])+' نجوم';
+    setTimeout(()=>{
+      if(level===14){ endGame(true,AMOUNTS[14]); }
+      else{ level++; showQuestion(); }
+    },3200);
+  }else{
+    if(picked>=0) ansEls[picked].classList.add('wrong');
+    ansEls[c].classList.add('correct');
+    play(S.aww,false,1);
+    setTimeout(()=>play(S.crowdApl,false,1),1400);
+    $('status').textContent=timedOut? 'انتهى الوقت! الإجابة الصحيحة مضاءة بالأخضر' : 'إجابة خاطئة! الإجابة الصحيحة مضاءة بالأخضر';
+    let won=0;
+    for(let g=level-1;g>=0;g--){ if(GUARANTEED[g]!==undefined && g<level){ won=GUARANTEED[g]; break; } }
+    // المستوى المضمون: آخر مستوى مضمون تم تجاوزه
+    won = (level>9)?64000:(level>4?2000:0);
+    setTimeout(()=>endGame(false,won),3400);
+  }
+}
+
+function playChequeVoice(amount){
+  const idx=AMOUNTS.indexOf(amount);
+  if(idx>=0 && CHEQUE[idx]) setTimeout(()=>play(CHEQUE[idx],false,1),1200);
+}
+function endGame(won,amount){
+  clearInterval(timerId); stopBg();
+  const card=$('endCard'); card.innerHTML='';
+  if(won){
+    play(S.win,false,0.9); setTimeout(()=>play(S.applause,false,1),800);
+    card.innerHTML=
+      '<div class="end-title">مبروووك!</div>'+
+      '<img class="congrats" src="assets/images/congratulat2.png" alt="">'+
+      '<div class="end-amount big">'+fmt(amount)+' نجوم</div>'+
+      '<button class="retry" onclick="location.reload()">العب من جديد</button>';
+  }else{
+    play(S.end,false,0.9);
+    playChequeVoice(amount);
+    card.innerHTML=
+      '<div class="end-title">انتهت اللعبة</div>'+
+      '<div class="end-amount big">'+(amount>0?'تغادر بمبلغ مضمون: '+fmt(amount)+' نجوم':'للأسف، تغادر بدون رصيد')+'</div>'+
+      '<button class="retry" onclick="location.reload()">العب من جديد</button>';
+  }
+  show('endScreen');
+}
+
+/* ============ وسائل المساعدة ============ */
+function openModal(html){$('modalBody').innerHTML=html;$('modalBack').classList.remove('hidden');}
+function closeModal(){$('modalBack').classList.add('hidden');}
+$('modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal();});
+
+$('hFifty').onclick=()=>{
+  if(helps.fifty||locked)return; helps.fifty=true;$('hFifty').classList.add('used');
+  play(S.fifty,false,1);
+  const wrongIdx=[0,1,2,3].filter(i=>i!==cur.correct);
+  shuffle(wrongIdx).slice(0,2).forEach(i=>document.querySelectorAll('.ans')[i].classList.add('eliminated'));
+};
+$('hPhone').onclick=()=>{
+  if(helps.phone||locked)return; helps.phone=true;$('hPhone').classList.add('used');
+  const tier=level<5?0:level<10?1:2;
+  const p=[0.85,0.7,0.55][tier];
+  const pickCorrect=Math.random()<p;
+  const avail=[0,1,2,3].filter(i=>!document.querySelectorAll('.ans')[i].classList.contains('eliminated'));
+  let choice= pickCorrect&&avail.includes(cur.correct)? cur.correct : avail[Math.floor(Math.random()*avail.length)];
+  openModal('<h3>اتصال بصديق</h3><p>صديقك يفكّر ثم يقول:</p><p style="margin-top:12px; color:#ffd94d;">«أظن أن الإجابة هي '+LETTERS[choice]+'، لكنني لست متأكداً تماماً»</p><button class="mclose" onclick="closeModal()">حسناً</button>');
+};
+$('hAudience').onclick=()=>{
+  if(helps.audience||locked)return; helps.audience=true;$('hAudience').classList.add('used');
+  play(S.audience,false,1);
+  const tier=level<5?0:level<10?1:2;
+  const base=[70,55,40][tier];
+  let main=base+Math.floor(Math.random()*20);
+  const avail=[0,1,2,3].filter(i=>!document.querySelectorAll('.ans')[i].classList.contains('eliminated'));
+  const pcts={};
+  if(avail.includes(cur.correct)) pcts[cur.correct]=main; else main=0;
+  let rest=100-main;
+  const others=avail.filter(i=>i!==cur.correct);
+  others.forEach((i,idx)=>{
+    if(idx===others.length-1){pcts[i]=rest;}else{const v=Math.floor(Math.random()*(rest+1));pcts[i]=v;rest-=v;}
+  });
+  let bars='';
+  [0,1,2,3].forEach(i=>{
+    const v=pcts[i]||0;
+    bars+='<div class="bar"><div class="pct">'+v+'%</div><div class="fill" style="height:'+Math.max(4,v*1.4)+'px"></div><div class="bl">'+LETTERS[i]+'</div></div>';
+  });
+  openModal('<h3>استفتاء الجمهور</h3><div class="bars">'+bars+'</div><button class="mclose" onclick="closeModal()">حسناً</button>');
+};
+$('hChange').onclick=()=>{
+  if(helps.change||locked)return; helps.change=true;$('hChange').classList.add('used');
+  play(S.change,false,1);
+  const tier=level<5?0:level<10?1:2;
+  const usedQ=new Set(gameQs.map(g=>g.q));
+  const pool=QUESTION_BANK.filter(q=>q.t===tier&&!usedQ.has(q.q));
+  if(pool.length){
+    const nq=pool[Math.floor(Math.random()*pool.length)];
+    const order=shuffle([0,1,2,3]);
+    gameQs[level]={q:nq.q,opts:order.map(i=>nq.a[i]),correct:order.indexOf(nq.c)};
+    showQuestion();
+    $('status').textContent='تم تغيير السؤال — السؤال '+(level+1)+' من 15 — القيمة: '+fmt(AMOUNTS[level])+' نجوم';
+  }
+};
+
+/* ============ الانسحاب ============ */
+function walkAway(){
+  if(locked)return;
+  const amount=level>0?AMOUNTS[level-1]:0;
+  clearInterval(timerId); stopBg(); locked=true;
+  endGameWalk(amount);
+}
+function endGameWalk(amount){
+  play(S.end,false,0.9);
+  playChequeVoice(amount);
+  const card=$('endCard');
+  card.innerHTML=
+    '<div class="end-title">انسحبت من اللعبة</div>'+
+    '<div class="end-amount big">تغادر برصيد: '+fmt(amount)+' نجوم</div>'+
+    '<button class="retry" onclick="location.reload()">العب من جديد</button>';
+  show('endScreen');
+}
+
+$('walkBtn').onclick=()=>{
+  if(locked)return;
+  const amount=level>0?AMOUNTS[level-1]:0;
+  openModal('<h3>انسحاب</h3><p>هل تريد الانسحاب فعلاً؟<br>ستغادر برصيد '+fmt(amount)+' نجوم</p><button class="mclose" onclick="closeModal();walkAway();">نعم، أنسحب</button> <button class="mclose" onclick="closeModal()">لا، أكمل</button>');
+};
+
+/* ============ الصوت ============ */
+$('muteBtn').onclick=()=>{
+  muted=!muted;
+  $('muteImg').style.opacity=muted?0.35:1;
+  if(muted){stopBg();}
+  else if(!$('gameScreen').classList.contains('hidden')){startBg();}
+};
+
+/* ============ البداية ============ */
+$('startBtn').onclick=startGame;
+
+/* للمعاينة والتصوير: ?screen=game يفتح شاشة اللعب مباشرة */
+(function(){
+  const qp=new URLSearchParams(location.search);
+  if(qp.get('screen')==='game'){ startGame(); }
+  if(qp.get('screen')==='end'){ startGame(); clearInterval(timerId); stopBg(); endGame(true,64000); }
+})();
+</script>
+</body>
+</html>
