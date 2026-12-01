@@ -215,10 +215,15 @@ function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=
 function fmt(n){return '\u2066'+n.toLocaleString('en-US').replace(/,/g,' ')+'\u2069';}
 
 function pickQuestions(){
-  const easy=shuffle(QUESTION_BANK.filter(q=>q.t===0)).slice(0,5);
-  const med =shuffle(QUESTION_BANK.filter(q=>q.t===1)).slice(0,5);
-  const hard=shuffle(QUESTION_BANK.filter(q=>q.t===2)).slice(0,5);
-  return easy.concat(med,hard).map(q=>{
+  // 5 سهلة + 5 متوسطة + 5 صعبة؛ إن نقص مستوى ما يُكمل من بقية الأسئلة (دون تكرار)
+  const used=new Set();
+  const pick=(tier,n)=>{const pool=shuffle(QUESTION_BANK.filter(q=>q.t===tier&&!used.has(q.q))).slice(0,n);pool.forEach(q=>used.add(q.q));return pool;};
+  let qs=pick(0,5).concat(pick(1,5),pick(2,5));
+  if(qs.length<15){
+    const rest=shuffle(QUESTION_BANK.filter(q=>!used.has(q.q)));
+    qs=qs.concat(rest.slice(0,15-qs.length));
+  }
+  return qs.map(q=>{
     const order=shuffle([0,1,2,3]);
     return {q:q.q, opts:order.map(i=>q.a[i]), correct:order.indexOf(q.c)};
   });
@@ -379,7 +384,8 @@ $('hChange').onclick=()=>{
   play(S.change,false,1);
   const tier=level<5?0:level<10?1:2;
   const usedQ=new Set(gameQs.map(g=>g.q));
-  const pool=QUESTION_BANK.filter(q=>q.t===tier&&!usedQ.has(q.q));
+  let pool=QUESTION_BANK.filter(q=>q.t===tier&&!usedQ.has(q.q));
+  if(!pool.length) pool=QUESTION_BANK.filter(q=>!usedQ.has(q.q));
   if(pool.length){
     const nq=pool[Math.floor(Math.random()*pool.length)];
     const order=shuffle([0,1,2,3]);
